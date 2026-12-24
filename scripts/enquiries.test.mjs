@@ -1,33 +1,35 @@
 ﻿import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {validateEnquiry,deliverEnquiry} from '../src/lib/enquiries.js'
-const form={name:'Test Visitor',email:'visitor@example.test',phone:'',service:'General enquiry',message:'A local test enquiry.',consent:true,_honey:''}
-test('valid enquiry passes; whitespace and required fields are rejected',()=>{
+import {validateEnquiry,buildEnquiryLinks} from '../src/lib/enquiries.js'
+const form={name:'Test Visitor',email:'visitor@example.test',phone:'',service:'General enquiry',message:'A local test enquiry.',consent:true}
+test('required fields, consent and field lengths remain validated',()=>{
  assert.deepEqual(validateEnquiry(form),{})
- const errors=validateEnquiry({...form,name:' ',email:'invalid',service:'',message:' ',consent:false})
- assert.deepEqual(Object.keys(errors),['name','email','service','message','consent'])
+ assert.deepEqual(Object.keys(validateEnquiry({...form,name:' ',email:'invalid',service:' ',message:' ',consent:false})),['name','email','service','message','consent'])
+ assert.deepEqual(Object.keys(validateEnquiry({...form,name:'x'.repeat(151),email:'x'.repeat(255),message:'x'.repeat(5001),phone:'x'.repeat(51)})),['name','email','message','phone'])
  assert.deepEqual(validateEnquiry({...form,email:' visitor@example.test '}),{})
 })
-test('overlong user input is rejected',()=>{
- const errors=validateEnquiry({...form,name:'x'.repeat(151),message:'x'.repeat(5001),phone:'x'.repeat(51)})
- assert.deepEqual(Object.keys(errors),['name','message','phone'])
+test('Gmail and mailto encode the same complete draft without changing reserved or Unicode characters',()=>{
+ const details={...form,name:'Zo\u00eb & Co. + #1',email:'test+enquiry@example.test',phone:'+234 123 456',service:'Coaching & support?',message:'First line: 50% + more & less?\nSecond line: #tag / = \u{1f680}\n\r\nBcc: text in the body only'}
+ const links=buildEnquiryLinks(details)
+ const gmail=new URL(links.gmail),mailto=new URL(links.mailto)
+ assert.equal(gmail.origin,'https://mail.google.com')
+ assert.equal(gmail.searchParams.get('view'),'cm')
+ assert.equal(gmail.searchParams.get('fs'),'1')
+ assert.equal(gmail.searchParams.get('to'),'deravinglobal@gmail.com')
+ assert.equal(mailto.pathname,'deravinglobal@gmail.com')
+ assert.equal(gmail.searchParams.get('su'),'New Website Enquiry')
+ assert.equal(mailto.searchParams.get('subject'),'New Website Enquiry')
+ const body=gmail.searchParams.get('body')
+ assert.equal(mailto.searchParams.get('body'),body)
+ assert.equal(body,[`Full name: ${details.name}`,`Email address: ${details.email}`,`Phone number: ${details.phone}`,`Service or programme of interest: ${details.service}`,'','Message:',details.message,'','Consent to use these details to respond: Yes'].join('\r\n'))
+ assert(!gmail.searchParams.has('bcc'));assert(!mailto.searchParams.has('bcc'))
+ assert.equal([...mailto.searchParams.keys()].join(','),'subject,body')
+ assert(links.mailto.includes('%0D%0A'));assert(links.gmail.includes('%26'))
 })
-test('FormSubmit AJAX accepts only its explicit success response and sends all enquiry fields',async()=>{
- let request
- const payload={name:form.name,email:form.email,phone:'Not provided',service:form.service,message:form.message,consent:'Yes',_subject:'New website enquiry: General enquiry',_replyto:form.email,_honey:''}
- const result=await deliverEnquiry('https://formsubmit.co/ajax/recipient-token',payload,{fetcher:async(url,options)=>{request={url,...options};return new Response(JSON.stringify({success:'true',message:'The form was submitted successfully.'}),{status:200})}})
- assert.equal(result.success,'true')
- assert.equal(request.url,'https://formsubmit.co/ajax/recipient-token')
- assert.equal(request.method,'POST')
- assert.equal(request.headers['Content-Type'],'application/json')
- assert.equal(request.headers.Accept,'application/json')
- assert.deepEqual(JSON.parse(request.body),payload)
- for(const response of [new Response('{}',{status:200}),new Response('{"success":false}',{status:200}),new Response('{"success":"false","message":"Rejected"}',{status:200}),new Response('{"received":true}',{status:200}),new Response('{"success":"true"}',{status:500}),new Response('invalid JSON',{status:200})])await assert.rejects(deliverEnquiry('https://formsubmit.co/ajax/recipient-token',payload,{fetcher:async()=>response}))
-})
-test('missing configuration and network failures never produce receipt',async()=>{
- await assert.rejects(deliverEnquiry('',form))
- await assert.rejects(deliverEnquiry('https://example.test/local-mock',form,{fetcher:async()=>{throw new Error('offline')}}))
-})
-test('a stalled request is aborted',async()=>{
- await assert.rejects(deliverEnquiry('https://formsubmit.co/ajax/recipient-token',form,{timeoutMs:5,fetcher:(_url,{signal})=>new Promise((_,reject)=>signal.addEventListener('abort',()=>reject(new Error('aborted'))))}),/aborted/)
+test('optional phone is explicit and the maximum message is not truncated',()=>{
+ const links=buildEnquiryLinks({...form,message:'x'.repeat(5000)})
+ const body=new URL(links.gmail).searchParams.get('body')
+ assert(body.includes('Phone number: Not provided'))
+ assert(body.includes('x'.repeat(5000)))
+ assert.equal(new URL(links.mailto).searchParams.get('body'),body)
 })

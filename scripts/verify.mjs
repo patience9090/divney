@@ -8,11 +8,11 @@ try {
  const {default:App}=await server.ssrLoadModule('/src/App.jsx')
  const {MemoryRouter}=await import('react-router-dom')
  const {pageMetadata}=await server.ssrLoadModule('/src/data/site.js')
- const {enquiryEndpoint,bookCallUrl,bookDetails,bookDetailsReady}=await server.ssrLoadModule('/src/data/corporate.js')
+ const {contactEmail,bookCallUrl,bookDetails,bookDetailsReady}=await server.ssrLoadModule('/src/data/corporate.js')
  const {deliverableDetails}=await server.ssrLoadModule('/src/data/offer.js')
- assert.match(enquiryEndpoint,/^https:\/\/formsubmit\.co\/ajax\/.+$/,'FormSubmit AJAX endpoint is not configured')
- assert.match(pageMetadata['/'].description,/Deravin Global Limited, registered in the United Kingdom/)
- assert.match(pageMetadata['/about'].description,/Glory \(Eseme\) Obinwokoye, who loves to be called Lady Gee/)
+ assert.equal(contactEmail,'deravinglobal@gmail.com')
+ assert.match(pageMetadata['/'].description,/DVG Global \(Deravin Global Limited\) is a registered company in the United Kingdom/)
+ assert.match(pageMetadata['/about'].description,/Lady Gee/)
  const rendered={}
  const validRoutes=new Set([...Object.keys(pageMetadata),'/results','/testimonials','/work-with-us'])
  let count=0, links=0, assets=0
@@ -32,12 +32,15 @@ try {
   }
   for(const [,src] of markup.matchAll(/src="(\/[^"?]+)"/g)){assert(fs.existsSync('public'+src),'Missing asset '+src);assets++}
   if(route==='/contact'){
-   assert.match(markup,/Send Enquiry/)
+   assert.match(markup,/Send via Gmail/)
    assert.doesNotMatch(markup,/Prepare Enquiry|Open Email Draft|prepared-enquiry/)
-   assert.match(markup,/mailto:Deravinglobal@gmail\.com/)
-   for(const field of ['name','email','phone','service','message','consent','_honey'])assert(markup.includes(`name="${field}"`),'Missing field '+field)
-   assert.match(markup,/agree to my details being sent to FormSubmit/)
-   assert.match(markup,/DVG Global is the brand of Deravin Global Limited, registered in the United Kingdom, serving clients globally/)
+   assert.match(markup,/mailto:deravinglobal@gmail\.com/)
+   for(const field of ['name','email','phone','service','message','consent'])assert(markup.includes(`name="${field}"`),'Missing field '+field)
+   assert.match(markup,/agree to my details being used to respond/)
+   assert.match(markup,/Use another email app/)
+   assert.match(markup,/Your email application will open with your enquiry ready to send\./)
+   assert.doesNotMatch(markup,/FormSubmit|formsubmit\.co|Your enquiry has been sent/)
+   assert.match(markup,/DVG Global \(Deravin Global Limited\) is a registered company in the United Kingdom, serving clients globally/)
   }
   if(route.includes('digital-freedom')){
    assert.equal((markup.match(/<details(?:\s|>)/g)||[]).length,5)
@@ -53,7 +56,7 @@ try {
   count++
  }
  for(const country of ['United Kingdom','United States','Nigeria','Ghana','Germany','Benin Republic','Canada'])assert(rendered['/success-stories'].includes(country),'Missing country '+country)
- for(const claim of ['December 2024','under a year','3,000–4,000','paying LinkedIn clients','She has been invited to numerous speaking engagements and professional collaborations across various platforms, organisations and communities, reflecting her expertise and growing international influence.','complete beginners'])assert(rendered['/success-stories'].includes(claim),'Missing source outcome '+claim)
+ for(const claim of ['December 2024','under a year','3,000–4,000','paying LinkedIn clients','She has been invited to various speaking engagements and professional collaborations across different platforms, organisations and communities, sharing her knowledge and experience with diverse audiences.','complete beginners'])assert(rendered['/success-stories'].includes(claim),'Missing source outcome '+claim)
  assert.match(rendered['/'],/src="\/images\/deravin-collaboration-refined.webp"/)
  assert.match(rendered['/'],/fetchPriority="high"/)
  for(const value of ['600+','10','11,600','400 → 9,000+'])assert(rendered['/'].includes(`class="sr-only">${value}`),'Missing accessible final value '+value)

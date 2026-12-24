@@ -1,9 +1,9 @@
-﻿export function validateEnquiry(form) {
+export function validateEnquiry(form) {
  const errors={}
  if(!form.name.trim())errors.name='Enter your full name.'
  else if(form.name.length>150)errors.name='Keep your name under 150 characters.'
  if(!/^\S+@\S+\.\S+$/.test(form.email.trim())||form.email.length>254)errors.email='Enter a valid email address.'
- if(!form.service)errors.service='Choose a service or programme.'
+ if(!form.service.trim())errors.service='Choose a service or programme.'
  if(!form.message.trim())errors.message='Tell us a little about your goals.'
  else if(form.message.length>5000)errors.message='Keep your message under 5,000 characters.'
  if(form.phone.length>50)errors.phone='Keep your phone number under 50 characters.'
@@ -11,20 +11,23 @@
  return errors
 }
 
-// FormSubmit confirms AJAX submissions with a JSON success flag.
-export async function deliverEnquiry(endpoint,payload,{fetcher=fetch,timeoutMs=15000}={}) {
- if(!endpoint)throw new Error('No receiving service configured.')
- const controller=new AbortController()
- const timer=setTimeout(()=>controller.abort(),timeoutMs)
- try{
-  const response=await fetcher(endpoint,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(payload),signal:controller.signal})
-  if(!response.ok)throw new Error(`FormSubmit rejected the enquiry (HTTP ${response.status}).`)
-  let result
-  try{result=await response.json()}catch{throw new Error('FormSubmit returned an invalid response.')}
-  if(result?.success!==true&&result?.success!=='true'){
-   const message=typeof result?.message==='string'?result.message:'FormSubmit did not confirm receipt.'
-   throw new Error(message)
-  }
-  return result
- }finally{clearTimeout(timer)}
+// These links prepare drafts only. The visitor must send the email themselves.
+export function buildEnquiryLinks(form,recipient='deravinglobal@gmail.com') {
+ const subject='New Website Enquiry'
+ const body=[
+  `Full name: ${form.name.trim()}`,
+  `Email address: ${form.email.trim()}`,
+  `Phone number: ${form.phone.trim()||'Not provided'}`,
+  `Service or programme of interest: ${form.service.trim()}`,
+  '',
+  'Message:',
+  form.message.trim(),
+  '',
+  `Consent to use these details to respond: ${form.consent?'Yes':'No'}`
+ ].join('\r\n')
+ const encodedSubject=encodeURIComponent(subject),encodedBody=encodeURIComponent(body)
+ return {
+  gmail:`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(recipient)}&su=${encodedSubject}&body=${encodedBody}`,
+  mailto:`mailto:${recipient}?subject=${encodedSubject}&body=${encodedBody}`
+ }
 }

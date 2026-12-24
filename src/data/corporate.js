@@ -7,9 +7,7 @@ export const founderFollowerLabel = founderFollowerCount.toLocaleString('en-GB')
 export const acceleratorPath = '/programs/digital-freedom-accelerator'
 export const linkedIn = 'https://www.linkedin.com/in/glory-obinwokoye-%F0%9F%A6%84-45154418a/'
 export const consulting = 'https://www.gyeeconsulting.com'
-export const contactEmail = 'Deravinglobal@gmail.com'
-const formSubmitRecipient = (import.meta.env.VITE_FORMSUBMIT_TOKEN || '').trim() || contactEmail
-export const enquiryEndpoint = `https://formsubmit.co/ajax/${formSubmitRecipient}`
+export const contactEmail = 'deravinglobal@gmail.com'
 const httpsUrl = value => {
  const candidate=(value||'').trim()
  try{return new URL(candidate).protocol==='https:'?candidate:''}catch{return ''}
