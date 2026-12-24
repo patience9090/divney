@@ -1,9 +1,9 @@
-﻿import { brandName, companyName } from './corporate'
+﻿import { brandName, companyName, founderFullName } from './corporate'
 export const productionUrl = 'https://divney.vercel.app'
-export const description = `${brandName} (${companyName}) is a registered company in the United Kingdom. We help professionals build personal brands, grow LinkedIn visibility and develop digital income opportunities through coaching and strategic solutions.`
+export const description = `${companyName} is registered in the United Kingdom. We help professionals build personal brands, grow LinkedIn visibility and develop digital income opportunities through coaching and strategic solutions.`
 const pages = [
  ['/', 'Build Your Digital Presence', description],
- ['/about', 'About Us', `Meet Lady Gee, and learn about ${brandName}'s practical approach to digital growth.`],
+ ['/about', 'About Us', `Meet ${founderFullName}, who loves to be called Lady Gee, and learn about ${brandName}'s practical approach to digital growth.`],
  ['/services', 'Our Services', 'Explore organic LinkedIn growth, personal brand positioning and lead generation services for professionals.'],
  ['/programs', 'Programmes & Coaching', `Choose live group coaching, Done-With-You coaching or Done-For-You implementation with ${brandName}.`],
  ['/programs/digital-freedom-accelerator', '30-Day Digital Freedom Accelerator', 'Build your LinkedIn presence through 30 days of live coaching, practical implementation, weekly reviews and community accountability.'],

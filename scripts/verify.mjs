@@ -11,15 +11,21 @@ try {
  const {contactEmail,bookCallUrl,bookDetails,bookDetailsReady}=await server.ssrLoadModule('/src/data/corporate.js')
  const {deliverableDetails}=await server.ssrLoadModule('/src/data/offer.js')
  assert.equal(contactEmail,'deravinglobal@gmail.com')
- assert.match(pageMetadata['/'].description,/DVG Global \(Deravin Global Limited\) is a registered company in the United Kingdom/)
- assert.match(pageMetadata['/about'].description,/Lady Gee/)
+ assert.match(pageMetadata['/'].description,/Deravin Global Limited is registered in the United Kingdom/)
+ assert.doesNotMatch(pageMetadata['/'].description,/brand of/)
+ const html=fs.readFileSync('index.html','utf8')
+ assert.match(html,/"name":"Deravin Global Limited"/)
+ assert.match(html,/Deravin Global Limited is registered in the United Kingdom/)
+ assert.doesNotMatch(html,/DVG Global is the brand of|\"alternateName\":\"DVG Global\"/)
+ assert.match(pageMetadata['/about'].description,/Glory \(Eseme\) Obinwokoye, who loves to be called Lady Gee/)
  const rendered={}
  const validRoutes=new Set([...Object.keys(pageMetadata),'/results','/testimonials','/work-with-us'])
  let count=0, links=0, assets=0
  for(const route of Object.keys(pageMetadata)){
   const markup=renderToStaticMarkup(React.createElement(MemoryRouter,{initialEntries:[route]},React.createElement(App)))
   rendered[route]=markup
-  assert.match(markup,/Deravin Global Limited/)
+  assert.match(markup,/Deravin Global Limited is registered in the United Kingdom/)
+  assert.doesNotMatch(markup,/is the brand of/)
   assert.doesNotMatch(markup,/Deravin Global Ltd\.|Glory Obinwokoye|LadyGyee/)
   assert.doesNotMatch(markup,/10,000/,'Outdated founder follower figure')
   assert.match(markup,/src="\/images\/deravin-global-logo-transparent.webp"/,'Approved logo missing')
@@ -40,7 +46,7 @@ try {
    assert.match(markup,/Use another email app/)
    assert.match(markup,/Your email application will open with your enquiry ready to send\./)
    assert.doesNotMatch(markup,/FormSubmit|formsubmit\.co|Your enquiry has been sent/)
-   assert.match(markup,/DVG Global \(Deravin Global Limited\) is a registered company in the United Kingdom, serving clients globally/)
+   assert.match(markup,/Deravin Global Limited is registered in the United Kingdom and serves clients globally/)
   }
   if(route.includes('digital-freedom')){
    assert.equal((markup.match(/<details(?:\s|>)/g)||[]).length,5)
@@ -48,32 +54,39 @@ try {
    for(const [title,description] of deliverableDetails){assert(markup.includes(title),'Missing deliverable '+title);assert(markup.includes(description),'Missing description for '+title)}
    assert.match(markup,/not guaranteed/)
    assert.match(markup,/didn’t stick/)
-   assert.match(markup,/From £3,000/)
-   assert.match(markup,/£1,000/)
+   assert.match(markup,/From \$3,000/)
+   assert.match(markup,/\$1,000/)
+   assert.doesNotMatch(markup,/£/)
    assert.match(markup,/Full replay library/)
    assert.match(markup,/A coach. A community./)
   }
   count++
  }
- for(const country of ['United Kingdom','United States','Nigeria','Ghana','Germany','Benin Republic','Canada'])assert(rendered['/success-stories'].includes(country),'Missing country '+country)
+ for(const country of ['United Kingdom','United States','Nigeria','Ghana','Germany','Benin Republic','Bangladesh','Kenya','Canada'])assert(rendered['/success-stories'].includes(country),'Missing country '+country)
  for(const claim of ['December 2024','under a year','3,000–4,000','paying LinkedIn clients','She has been invited to various speaking engagements and professional collaborations across different platforms, organisations and communities, sharing her knowledge and experience with diverse audiences.','complete beginners'])assert(rendered['/success-stories'].includes(claim),'Missing source outcome '+claim)
  assert.match(rendered['/'],/src="\/images\/deravin-collaboration-refined.webp"/)
  assert.match(rendered['/'],/fetchPriority="high"/)
  for(const value of ['600+','10','11,600','400 → 9,000+'])assert(rendered['/'].includes(`class="sr-only">${value}`),'Missing accessible final value '+value)
  assert.match(rendered['/about'],/Glory \(Eseme\) Obinwokoye, who loves to be called Lady Gee/)
+ assert.match(rendered['/about'],/Meet Our Founder/)
  assert.match(rendered['/about'],/Founder &amp; Coach · Lady Gee/)
  assert.match(rendered['/about'],/10 countries reached/)
+ assert.match(rendered['/'],/Glory \(Eseme\) Obinwokoye, who loves to be called Lady Gee/)
+ assert.match(rendered['/'],/600\+ individuals across 10 countries/)
+ for(const storyLine of ['My Journey and Why I Started Coaching','Teaching has always brought me deep joy. It has naturally been my calling.','When I returned to LinkedIn after taking a break, I felt completely lost.','I began reaching out privately, encouraging others to learn alongside me.','LinkedIn for ActiveMinds was born.','From that humble beginning came the foundation of ','<strong>Deravin Global Limited.</strong>'])assert(rendered['/about'].includes(storyLine),'Missing founder story: '+storyLine)
  assert.doesNotMatch(rendered['/about'],/300\+|more than 300|seven countries|Seven countries reached/)
+ assert.match(rendered['/'],/Meet Our Founder/)
  if(!bookCallUrl)for(const markup of Object.values(rendered))assert.doesNotMatch(markup,/Book a Call/,'Unconfigured booking buttons must stay hidden')
  else{
-  for(const route of ['/','/services','/programs']){
+  for(const route of ['/','/about','/services','/programs','/programs/digital-freedom-accelerator']){
    const callLinks=rendered[route].match(/<a class="button secondary[^"]*" href="[^"]+" target="_blank" rel="noopener noreferrer">Book a Call/g)||[]
    assert(callLinks.length>0,'Configured booking CTA missing from '+route)
    assert(callLinks.every(link=>link.includes(`href="${bookCallUrl}"`)),'Configured booking link must open in a new tab')
   }
  }
- if(!bookDetailsReady)assert.doesNotMatch(rendered['/'],/Explore My Book|Get Your Copy/,'Unconfigured book section must stay hidden')
+ if(!bookDetailsReady)assert.doesNotMatch(rendered['/'],/My Book|Get Your Copy/,'Unconfigured book section must stay hidden')
  else{
+  assert.match(rendered['/'],/<h2 id="book-title">My Book<\/h2>/)
   assert.match(rendered['/'],new RegExp(bookDetails.title.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')))
   assert.match(rendered['/'],new RegExp(`src="${bookDetails.cover.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}"`))
   assert.match(rendered['/'],new RegExp(bookDetails.description.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')))
