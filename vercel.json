@@ -1,6 +1,42 @@
 {
   "rewrites": [
     {
+      "source": "/about",
+      "destination": "/about/index.html"
+    },
+    {
+      "source": "/services",
+      "destination": "/services/index.html"
+    },
+    {
+      "source": "/programs",
+      "destination": "/programs/index.html"
+    },
+    {
+      "source": "/programs/digital-freedom-accelerator",
+      "destination": "/programs/digital-freedom-accelerator/index.html"
+    },
+    {
+      "source": "/success-stories",
+      "destination": "/success-stories/index.html"
+    },
+    {
+      "source": "/credentials",
+      "destination": "/credentials/index.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/contact/index.html"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/privacy/index.html"
+    },
+    {
+      "source": "/terms",
+      "destination": "/terms/index.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

@@ -1,0 +1,40 @@
+/* Confirmed Deravin palette. All styles and generated brand graphics read these tokens. */
+:root {
+  --brand-burgundy: #800020;
+  --brand-deep-burgundy: #4A0018;
+  --brand-orange: #FF7900;
+  --brand-light-orange: #FFAA45;
+  --brand-ivory: #FFF8F2;
+  --brand-white: #FFFFFF;
+
+  --neutral-ink: #29262B;
+  --text-primary: var(--neutral-ink);
+  --text-secondary: color-mix(in srgb, var(--neutral-ink) 78%, var(--brand-white));
+  --text-on-dark: var(--brand-ivory);
+  --surface: var(--brand-white);
+  --surface-soft: var(--brand-ivory);
+  --surface-tinted: color-mix(in srgb, var(--brand-burgundy) 2%, var(--brand-ivory));
+  --surface-warm: color-mix(in srgb, var(--brand-orange) 7%, var(--brand-ivory));
+  --surface-closing: var(--brand-ivory);
+  --border-subtle: color-mix(in srgb, var(--neutral-ink) 12%, var(--brand-white));
+  --border-control: color-mix(in srgb, var(--neutral-ink) 65%, var(--brand-ivory));
+  --border-on-dark: color-mix(in srgb, var(--brand-ivory) 35%, var(--brand-deep-burgundy));
+  --decoration: color-mix(in srgb, var(--brand-burgundy) 12%, var(--brand-ivory));
+  --header-overlay: color-mix(in srgb, var(--brand-deep-burgundy) 80%, transparent);
+  --focus-ring: var(--brand-burgundy);
+  --button-fill: var(--brand-orange);
+  --button-hover-fill: var(--brand-light-orange);
+  /* Readable left-side content with an unobscured photographic right side. */
+  --hero-overlay: linear-gradient(90deg, color-mix(in srgb, var(--brand-deep-burgundy) 88%, transparent) 0%, color-mix(in srgb, var(--brand-deep-burgundy) 68%, transparent) 38%, color-mix(in srgb, var(--brand-deep-burgundy) 56%, transparent) 48%, transparent 72%);
+  --hero-overlay-tablet: linear-gradient(180deg, var(--brand-deep-burgundy) 0%, var(--brand-deep-burgundy) calc(100% - 340px), transparent calc(100% - 260px));
+  --hero-overlay-mobile: linear-gradient(180deg, var(--brand-deep-burgundy) 0%, var(--brand-deep-burgundy) calc(100% - 235px), transparent calc(100% - 175px));
+
+  /* Compatibility aliases keep existing components and motion unchanged. */
+  --orange: var(--brand-orange);
+  --ink: var(--text-primary);
+  --muted: var(--text-secondary);
+  --line: var(--border-subtle);
+  --cream: var(--surface-soft);
+  --brand-rust: var(--brand-burgundy);
+  --deep: var(--brand-deep-burgundy);
+}

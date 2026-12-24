@@ -1,11 +1,16 @@
 import React from 'react'
-import { createRoot } from 'react-dom/client'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import App from './App'
-import './styles.css'
-import './about-portraits.css'
-import './results.css'
-import './premium-polish.css'
-import './dark-theme.css'
-import './layout-system.css'
-createRoot(document.getElementById('root')).render(<BrowserRouter><App /></BrowserRouter>)
+import './fonts.css'
+import './brand-tokens.css'
+import './corporate.css'
+import './corporate-hero.css'
+import './experience.css'
+import './brand-theme.css'
+
+const root = document.getElementById('root')
+const app = <BrowserRouter><App /></BrowserRouter>
+// Reuse pre-rendered content in production; Vite's empty development root renders normally.
+if (root.hasChildNodes() && root.dataset.renderedPath === window.location.pathname) hydrateRoot(root, app)
+else createRoot(root).render(app)

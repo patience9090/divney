@@ -1,0 +1,95 @@
+import { createServer } from 'vite'
+import { renderToStaticMarkup } from 'react-dom/server'
+import React from 'react'
+import fs from 'node:fs'
+import assert from 'node:assert/strict'
+const server=await createServer({server:{middlewareMode:true},appType:'custom'})
+try {
+ const {default:App}=await server.ssrLoadModule('/src/App.jsx')
+ const {MemoryRouter}=await import('react-router-dom')
+ const {pageMetadata}=await server.ssrLoadModule('/src/data/site.js')
+ const {enquiryEndpoint,bookCallUrl,bookDetails,bookDetailsReady}=await server.ssrLoadModule('/src/data/corporate.js')
+ const {deliverableDetails}=await server.ssrLoadModule('/src/data/offer.js')
+ assert.match(enquiryEndpoint,/^https:\/\/formsubmit\.co\/ajax\/.+$/,'FormSubmit AJAX endpoint is not configured')
+ assert.match(pageMetadata['/'].description,/Deravin Global Limited, registered in the United Kingdom/)
+ assert.match(pageMetadata['/about'].description,/Glory \(Eseme\) Obinwokoye, who loves to be called Lady Gee/)
+ const rendered={}
+ const validRoutes=new Set([...Object.keys(pageMetadata),'/results','/testimonials','/work-with-us'])
+ let count=0, links=0, assets=0
+ for(const route of Object.keys(pageMetadata)){
+  const markup=renderToStaticMarkup(React.createElement(MemoryRouter,{initialEntries:[route]},React.createElement(App)))
+  rendered[route]=markup
+  assert.match(markup,/Deravin Global Limited/)
+  assert.doesNotMatch(markup,/Deravin Global Ltd\.|Glory Obinwokoye|LadyGyee/)
+  assert.doesNotMatch(markup,/10,000/,'Outdated founder follower figure')
+  assert.match(markup,/src="\/images\/deravin-global-logo-transparent.webp"/,'Approved logo missing')
+  const ids=[...markup.matchAll(/\sid="([^"]+)"/g)].map(match=>match[1])
+  assert.equal(new Set(ids).size,ids.length,'Duplicate IDs on '+route)
+  assert.equal((markup.match(/<h1[ >]/g)||[]).length,1,route+' should have one h1')
+  assert.doesNotMatch(markup,/Deviny|DEVINY|Divney|£497|£197|£591|1,603|SUGGESTION|REVIEW &amp; CONFIRM/)
+  for(const [,href] of markup.matchAll(/href="([^"#]+)"/g)){
+   if(href.startsWith('/')&&!href.includes('.')){assert(validRoutes.has(href.split(/[?#]/)[0]),'Unknown link: '+href);links++}
+  }
+  for(const [,src] of markup.matchAll(/src="(\/[^"?]+)"/g)){assert(fs.existsSync('public'+src),'Missing asset '+src);assets++}
+  if(route==='/contact'){
+   assert.match(markup,/Send Enquiry/)
+   assert.doesNotMatch(markup,/Prepare Enquiry|Open Email Draft|prepared-enquiry/)
+   assert.match(markup,/mailto:Deravinglobal@gmail\.com/)
+   for(const field of ['name','email','phone','service','message','consent','_honey'])assert(markup.includes(`name="${field}"`),'Missing field '+field)
+   assert.match(markup,/agree to my details being sent to FormSubmit/)
+   assert.match(markup,/DVG Global is the brand of Deravin Global Limited, registered in the United Kingdom, serving clients globally/)
+  }
+  if(route.includes('digital-freedom')){
+   assert.equal((markup.match(/<details(?:\s|>)/g)||[]).length,5)
+   assert.doesNotMatch(markup,/Week 1|Week 2|Week 3|Week 4|29 other people|20–30 seats|free until you do/)
+   for(const [title,description] of deliverableDetails){assert(markup.includes(title),'Missing deliverable '+title);assert(markup.includes(description),'Missing description for '+title)}
+   assert.match(markup,/not guaranteed/)
+   assert.match(markup,/didn’t stick/)
+   assert.match(markup,/From £3,000/)
+   assert.match(markup,/£1,000/)
+   assert.match(markup,/Full replay library/)
+   assert.match(markup,/A coach. A community./)
+  }
+  count++
+ }
+ for(const country of ['United Kingdom','United States','Nigeria','Ghana','Germany','Benin Republic','Canada'])assert(rendered['/success-stories'].includes(country),'Missing country '+country)
+ for(const claim of ['December 2024','under a year','3,000–4,000','paying LinkedIn clients','She has been invited to numerous speaking engagements and professional collaborations across various platforms, organisations and communities, reflecting her expertise and growing international influence.','complete beginners'])assert(rendered['/success-stories'].includes(claim),'Missing source outcome '+claim)
+ assert.match(rendered['/'],/src="\/images\/deravin-collaboration-refined.webp"/)
+ assert.match(rendered['/'],/fetchPriority="high"/)
+ for(const value of ['600+','10','11,600','400 → 9,000+'])assert(rendered['/'].includes(`class="sr-only">${value}`),'Missing accessible final value '+value)
+ assert.match(rendered['/about'],/Glory \(Eseme\) Obinwokoye, who loves to be called Lady Gee/)
+ assert.match(rendered['/about'],/Founder &amp; Coach · Lady Gee/)
+ assert.match(rendered['/about'],/10 countries reached/)
+ assert.doesNotMatch(rendered['/about'],/300\+|more than 300|seven countries|Seven countries reached/)
+ if(!bookCallUrl)for(const markup of Object.values(rendered))assert.doesNotMatch(markup,/Book a Call/,'Unconfigured booking buttons must stay hidden')
+ else{
+  for(const route of ['/','/services','/programs']){
+   const callLinks=rendered[route].match(/<a class="button secondary[^"]*" href="[^"]+" target="_blank" rel="noopener noreferrer">Book a Call/g)||[]
+   assert(callLinks.length>0,'Configured booking CTA missing from '+route)
+   assert(callLinks.every(link=>link.includes(`href="${bookCallUrl}"`)),'Configured booking link must open in a new tab')
+  }
+ }
+ if(!bookDetailsReady)assert.doesNotMatch(rendered['/'],/Explore My Book|Get Your Copy/,'Unconfigured book section must stay hidden')
+ else{
+  assert.match(rendered['/'],new RegExp(bookDetails.title.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')))
+  assert.match(rendered['/'],new RegExp(`src="${bookDetails.cover.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}"`))
+  assert.match(rendered['/'],new RegExp(bookDetails.description.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')))
+  assert.match(rendered['/'],new RegExp(`href="${bookDetails.purchaseUrl.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}" target="_blank"`))
+ }
+ assert.match(rendered['/'],/aria-roledescription="carousel"/)
+ assert.equal((rendered['/'].match(/aria-roledescription="slide"/g)||[]).length,6)
+ const css=fs.readFileSync('src/experience.css','utf8')
+ assert.match(css,/prefers-reduced-motion:reduce/)
+ assert.match(css,/min-width:961px/)
+ assert.match(css,/scroll-snap-type:x mandatory/)
+ for(const file of fs.readdirSync('dist/assets').filter(file=>file.endsWith('.js'))){const code=fs.readFileSync('dist/assets/'+file,'utf8');assert.doesNotMatch(code,/SUGGESTION|suggestedTotal|publicationStatus|proposed delivery sequence|Week 1|£497|£197|1,603|29 other people/,'Internal content leaked into public JS')}
+ for(const path of Object.keys(pageMetadata)){
+  const file=path==='/'?'dist/index.html':`dist${path}/index.html`
+  const html=fs.readFileSync(file,'utf8');assert(html.includes('<title>'+pageMetadata[path].title.replaceAll('&','&amp;')+'</title>'),'Wrong static title '+path)
+  assert.match(html,/Deravin Global Limited/)
+  assert.doesNotMatch(html,/Deravin Global Ltd\.|Glory Obinwokoye|LadyGyee|300\+|more than 300|Seven countries reached|LinkedIn visibility she developed/)
+  assert.match(html,/<div id="root" data-rendered-path="[^"]*"><(?:link|header|a)/,'Pre-rendered content absent')
+ }
+ assert(!fs.existsSync('dist/drafts'),'Private drafts copied into distribution')
+ console.log(`PASS: ${count} routes rendered; ${links} internal links checked; ${assets} asset references checked; contact fields, FAQ markup, draft exclusions and page headings verified.`)
+}finally{await server.close()}

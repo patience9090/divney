@@ -1,15 +1,16 @@
+﻿import { brandName, companyName } from './corporate'
 export const productionUrl = 'https://divney.vercel.app'
-
-export const description = 'Glory Obinwokoye helps diaspora professionals, entrepreneurs and 9–5 professionals build sustainable digital businesses through coaching, mentorship and practical systems.'
-
-export const pageMetadata = {
-  '/': 'Glory Obinwokoye | Digital Business Coach & Systems Consultant',
-  '/about': 'About Glory Obinwokoye | Deviny Active Minds',
-  '/services': 'Digital Business Coaching & Systems Support | Glory Obinwokoye',
-  '/results': 'Experience & Community Feedback | Glory Obinwokoye',
-  '/testimonials': 'Experience & Community Feedback | Glory Obinwokoye',
-  '/credentials': 'Professional Learning | Glory Obinwokoye',
-  '/contact': 'Talk About Your Business Goals | Deviny Active Minds',
-  '/privacy': 'Privacy | Deviny Active Minds',
-  '/terms': 'Terms of Use | Deviny Active Minds',
-}
+export const description = `${brandName} (${companyName}) is a registered company in the United Kingdom. We help professionals build personal brands, grow LinkedIn visibility and develop digital income opportunities through coaching and strategic solutions.`
+const pages = [
+ ['/', 'Build Your Digital Presence', description],
+ ['/about', 'About Us', `Meet Lady Gee, and learn about ${brandName}'s practical approach to digital growth.`],
+ ['/services', 'Our Services', 'Explore organic LinkedIn growth, personal brand positioning and lead generation services for professionals.'],
+ ['/programs', 'Programmes & Coaching', `Choose live group coaching, Done-With-You coaching or Done-For-You implementation with ${brandName}.`],
+ ['/programs/digital-freedom-accelerator', '30-Day Digital Freedom Accelerator', 'Build your LinkedIn presence through 30 days of live coaching, practical implementation, weekly reviews and community accountability.'],
+ ['/success-stories', 'Success Stories', 'Explore genuine community feedback and client-provided achievements from our founder’s coaching and training experience.'],
+ ['/credentials', 'Professional Learning', `Explore the professional learning and experience behind ${brandName}.`],
+ ['/contact', 'Contact Us', `Enquire about ${brandName} coaching, programmes and digital business services.`],
+ ['/privacy', 'Privacy Policy', `Learn how enquiry information is handled on the ${brandName} website.`],
+ ['/terms', 'Terms & Conditions', `Read the terms for using the ${brandName} website.`]
+]
+export const pageMetadata = Object.fromEntries(pages.map(([path,title,description])=>[path,{title:`${title} | ${brandName}`,description}]))

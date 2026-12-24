@@ -1,5 +1,5 @@
 .about-portraits {
-  background: var(--bg-black, #070403);
+  background: var(--bg-black, var(--brand-deep-burgundy));
 }
 
 .editorial-photo-section {
@@ -21,10 +21,10 @@
   margin: 0;
   padding: clamp(6px, 0.8vw, 10px);
   overflow: hidden;
-  background: #160b06;
-  border: 1px solid rgba(255, 98, 0, 0.35);
+  background: var(--brand-deep-burgundy);
+  border: 1px solid color-mix(in srgb, var(--brand-orange) 35%, transparent);
   border-radius: 4px;
-  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55), 0 0 42px rgba(255, 98, 0, 0.08);
+  box-shadow: 0 28px 80px color-mix(in srgb, var(--brand-deep-burgundy) 55%, transparent), 0 0 42px color-mix(in srgb, var(--brand-orange) 8%, transparent);
 }
 
 .editorial-photo-frame img {

@@ -1,4 +1,3 @@
-User-agent: *
+﻿User-agent: *
 Allow: /
-
 Sitemap: https://divney.vercel.app/sitemap.xml
