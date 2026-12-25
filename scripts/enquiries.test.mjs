@@ -34,12 +34,18 @@ test('optional phone is explicit and the maximum message is not truncated',()=>{
  assert.equal(new URL(links.mailto).searchParams.get('body'),body)
 })
 test('book mail CTA prepares a prefilled Gmail draft',()=>{
- const links=buildEmailLinks('Visible, Positioned, Paid book / waitlist','Hello Lady Gee, I would like to join the waitlist/get the book.')
+ const body=`Hello Lady Gee,
+
+I am interested in your book, Visible, Positioned, Paid. Please add me to the waitlist and let me know when it will be available and how I can purchase a copy.
+
+Thank you,
+[Your Name]`
+ const links=buildEmailLinks('Book Waitlist Enquiry: Visible, Positioned, Paid',body)
  const gmail=new URL(links.gmail),mailto=new URL(links.mailto)
  assert.equal(gmail.origin,'https://mail.google.com')
  assert.equal(gmail.searchParams.get('to'),'deravinglobal@gmail.com')
- assert.equal(gmail.searchParams.get('su'),'Visible, Positioned, Paid book / waitlist')
- assert.equal(gmail.searchParams.get('body'),'Hello Lady Gee, I would like to join the waitlist/get the book.')
+ assert.equal(gmail.searchParams.get('su'),'Book Waitlist Enquiry: Visible, Positioned, Paid')
+ assert.equal(gmail.searchParams.get('body'),body)
  assert.equal(mailto.pathname,'deravinglobal@gmail.com')
  assert.equal(mailto.searchParams.get('subject'),gmail.searchParams.get('su'))
  assert.equal(mailto.searchParams.get('body'),gmail.searchParams.get('body'))

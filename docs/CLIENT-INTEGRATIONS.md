@@ -4,7 +4,7 @@ Book details and booking links are configured independently through Vite environ
 
 ## Book showcase
 
-The book showcase is visible by default with the approved title and subtitle artwork. “Get her book” opens a prefilled Gmail draft to the DVG team asking to join the waitlist or get the book.
+The book showcase is visible by default with the approved title and subtitle artwork. “Get her book” opens a prefilled Gmail draft to the DVG team asking to join the waitlist and requesting availability and purchase details.
 
 - `VITE_BOOK_COVER_IMAGE`: optional public image path (for example, `/images/book-cover.jpg`) or HTTPS image URL. If blank, the title and subtitle are styled as a cover.
 - `VITE_BOOK_TITLE`: optional official title override.

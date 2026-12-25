@@ -100,8 +100,13 @@ try {
  const bookEmail=new URL(bookCta[1].replace(/&amp;/g,'&'))
  assert.equal(bookEmail.origin,'https://mail.google.com')
  assert.equal(bookEmail.searchParams.get('to'),contactEmail)
- assert.equal(bookEmail.searchParams.get('su'),'Visible, Positioned, Paid book / waitlist')
- assert.equal(bookEmail.searchParams.get('body'),'Hello Lady Gee, I would like to join the waitlist/get the book.')
+ assert.equal(bookEmail.searchParams.get('su'),'Book Waitlist Enquiry: Visible, Positioned, Paid')
+ assert.equal(bookEmail.searchParams.get('body'),`Hello Lady Gee,
+
+I am interested in your book, Visible, Positioned, Paid. Please add me to the waitlist and let me know when it will be available and how I can purchase a copy.
+
+Thank you,
+[Your Name]`)
  assert.match(rendered['/'],/aria-roledescription="carousel"/)
  assert.equal((rendered['/'].match(/aria-roledescription="slide"/g)||[]).length,6)
  assert.doesNotMatch(rendered['/'],/Normy LinkedIn Paid/)
