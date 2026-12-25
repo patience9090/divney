@@ -12,8 +12,14 @@ export function validateEnquiry(form) {
 }
 
 // These links prepare drafts only. The visitor must send the email themselves.
+export function buildEmailLinks(subject,body,recipient='deravinglobal@gmail.com') {
+ const encodedSubject=encodeURIComponent(subject),encodedBody=encodeURIComponent(body)
+ return {
+  gmail:`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(recipient)}&su=${encodedSubject}&body=${encodedBody}`,
+  mailto:`mailto:${recipient}?subject=${encodedSubject}&body=${encodedBody}`
+ }
+}
 export function buildEnquiryLinks(form,recipient='deravinglobal@gmail.com') {
- const subject='New Website Enquiry'
  const body=[
   `Full name: ${form.name.trim()}`,
   `Email address: ${form.email.trim()}`,
@@ -25,9 +31,5 @@ export function buildEnquiryLinks(form,recipient='deravinglobal@gmail.com') {
   '',
   `Consent to use these details to respond: ${form.consent?'Yes':'No'}`
  ].join('\r\n')
- const encodedSubject=encodeURIComponent(subject),encodedBody=encodeURIComponent(body)
- return {
-  gmail:`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(recipient)}&su=${encodedSubject}&body=${encodedBody}`,
-  mailto:`mailto:${recipient}?subject=${encodedSubject}&body=${encodedBody}`
- }
+ return buildEmailLinks('New Website Enquiry',body,recipient)
 }

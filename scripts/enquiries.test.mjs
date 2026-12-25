@@ -1,6 +1,6 @@
 ﻿import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {validateEnquiry,buildEnquiryLinks} from '../src/lib/enquiries.js'
+import {validateEnquiry,buildEmailLinks,buildEnquiryLinks} from '../src/lib/enquiries.js'
 const form={name:'Test Visitor',email:'visitor@example.test',phone:'',service:'General enquiry',message:'A local test enquiry.',consent:true}
 test('required fields, consent and field lengths remain validated',()=>{
  assert.deepEqual(validateEnquiry(form),{})
@@ -32,4 +32,15 @@ test('optional phone is explicit and the maximum message is not truncated',()=>{
  assert(body.includes('Phone number: Not provided'))
  assert(body.includes('x'.repeat(5000)))
  assert.equal(new URL(links.mailto).searchParams.get('body'),body)
+})
+test('book mail CTA prepares a prefilled Gmail draft',()=>{
+ const links=buildEmailLinks('Visible, Positioned, Paid book / waitlist','Hello Lady Gee, I would like to join the waitlist/get the book.')
+ const gmail=new URL(links.gmail),mailto=new URL(links.mailto)
+ assert.equal(gmail.origin,'https://mail.google.com')
+ assert.equal(gmail.searchParams.get('to'),'deravinglobal@gmail.com')
+ assert.equal(gmail.searchParams.get('su'),'Visible, Positioned, Paid book / waitlist')
+ assert.equal(gmail.searchParams.get('body'),'Hello Lady Gee, I would like to join the waitlist/get the book.')
+ assert.equal(mailto.pathname,'deravinglobal@gmail.com')
+ assert.equal(mailto.searchParams.get('subject'),gmail.searchParams.get('su'))
+ assert.equal(mailto.searchParams.get('body'),gmail.searchParams.get('body'))
 })

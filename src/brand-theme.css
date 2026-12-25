@@ -26,6 +26,7 @@ p{line-height:1.85}
 .button.secondary:hover,.button.secondary:focus-visible{background:var(--brand-burgundy);color:var(--brand-white);border-color:var(--brand-burgundy)}
 .header,.header.home-header{position:sticky;top:0;inset-inline:0;background:var(--brand-ivory);color:var(--brand-burgundy);border-color:var(--border-subtle);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);--focus-ring:var(--brand-burgundy)}
 .header.scrolled,.header.home-header.scrolled,.header.menu-open,.header.home-header.menu-open{background:var(--brand-ivory);border-color:var(--border-subtle);box-shadow:0 4px 20px color-mix(in srgb,var(--brand-deep-burgundy) 8%,transparent)}
+.header-cta{display:flex;align-items:center;gap:12px}
 .header-inner{height:88px;gap:28px}
 .desktop-nav{gap:clamp(14px,1.4vw,22px)}
 .desktop-nav a{font-size:12px;font-weight:500;letter-spacing:.01em}

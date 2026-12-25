@@ -23,7 +23,7 @@ export const bookDetails = {
  purchaseUrl:httpsUrl(import.meta.env.VITE_BOOK_PURCHASE_URL)
 }
 export const bookDetailsReady = Object.values(bookDetails).every(Boolean)
-export const bookCallUrl = httpsUrl(import.meta.env.VITE_BOOK_CALL_URL)
+export const bookCallUrl = httpsUrl(import.meta.env.VITE_BOOK_CALL_URL||'https://calendly.com/deravinglobal/30min')
 export const nav = [['Home','/'],['About Us','/about'],['Our Services','/services'],['Programmes','/programs'],['Success Stories','/success-stories'],['Contact Us','/contact']]
 export const expertise = [
  {title:'Organic LinkedIn Growth & Algorithm Strategy',text:`Build a profile that communicates your value, understand organic visibility and develop a focused content strategy. ${founderFullName}, who loves to be called Lady Gee, brings experience growing from 60 to ${founderFollowerLabel} organic LinkedIn followers and supporting students’ own growth.`,tag:'BE SEEN',items:['LinkedIn profile positioning','Organic growth & algorithm strategy','Content strategy & sustainable visibility']},

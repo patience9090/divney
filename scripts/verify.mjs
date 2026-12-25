@@ -8,9 +8,10 @@ try {
  const {default:App}=await server.ssrLoadModule('/src/App.jsx')
  const {MemoryRouter}=await import('react-router-dom')
  const {pageMetadata}=await server.ssrLoadModule('/src/data/site.js')
- const {contactEmail,bookCallUrl,bookDetails,bookDetailsReady}=await server.ssrLoadModule('/src/data/corporate.js')
+ const {contactEmail,bookCallUrl,bookDetails}=await server.ssrLoadModule('/src/data/corporate.js')
  const {deliverableDetails}=await server.ssrLoadModule('/src/data/offer.js')
  assert.equal(contactEmail,'deravinglobal@gmail.com')
+ assert.equal(bookCallUrl,'https://calendly.com/deravinglobal/30min')
  assert.match(pageMetadata['/'].description,/Deravin Global Limited is registered in the United Kingdom/)
  assert.doesNotMatch(pageMetadata['/'].description,/brand of/)
  const html=fs.readFileSync('index.html','utf8')
@@ -76,6 +77,7 @@ try {
  for(const storyLine of ['My Journey and Why I Started Coaching','Teaching has always brought me deep joy. It has naturally been my calling.','When I returned to LinkedIn after taking a break, I felt completely lost.','I began reaching out privately, encouraging others to learn alongside me.','LinkedIn for ActiveMinds was born.','From that humble beginning came the foundation of ','<strong>Deravin Global Limited.</strong>'])assert(rendered['/about'].includes(storyLine),'Missing founder story: '+storyLine)
  assert.doesNotMatch(rendered['/about'],/300\+|more than 300|seven countries|Seven countries reached/)
  assert.match(rendered['/'],/Meet Our Founder/)
+ assert.match(rendered['/'],/href="https:\/\/calendly\.com\/deravinglobal\/30min" target="_blank" rel="noopener noreferrer">Book a Call with Lady Gee/)
  if(!bookCallUrl)for(const markup of Object.values(rendered))assert.doesNotMatch(markup,/Book a Call/,'Unconfigured booking buttons must stay hidden')
  else{
   for(const route of ['/','/about','/services','/programs','/programs/digital-freedom-accelerator']){
@@ -84,16 +86,27 @@ try {
    assert(callLinks.every(link=>link.includes(`href="${bookCallUrl}"`)),'Configured booking link must open in a new tab')
   }
  }
- if(!bookDetailsReady)assert.doesNotMatch(rendered['/'],/My Book|Get Your Copy/,'Unconfigured book section must stay hidden')
- else{
-  assert.match(rendered['/'],/<h2 id="book-title">My Book<\/h2>/)
-  assert.match(rendered['/'],new RegExp(bookDetails.title.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')))
-  assert.match(rendered['/'],new RegExp(`src="${bookDetails.cover.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}"`))
-  assert.match(rendered['/'],new RegExp(bookDetails.description.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')))
-  assert.match(rendered['/'],new RegExp(`href="${bookDetails.purchaseUrl.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}" target="_blank"`))
+ const bookTitle=bookDetails.title||'Visible, Positioned, Paid'
+ const bookDescription=bookDetails.description||'How Skilled Professionals Are Getting Visible, Positioned, and Paid on LinkedIn Starting From Where You Are Right Now'
+ for(const route of ['/','/success-stories']){
+  assert.match(rendered[route],new RegExp(bookTitle.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')))
+  assert.match(rendered[route],new RegExp(bookDescription.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')))
+  assert.match(rendered[route],/Get her book/)
  }
+ if(bookDetails.cover)assert.match(rendered['/'],new RegExp(`src="${bookDetails.cover.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}"`))
+ else assert.match(rendered['/'],/class="book-cover-art"/)
+ const bookCta=rendered['/'].match(/<a class="button" href="([^"]+)" target="_blank" rel="noopener noreferrer">Get her book/)
+ assert(bookCta,'Book CTA should open a prefilled email')
+ const bookEmail=new URL(bookCta[1].replace(/&amp;/g,'&'))
+ assert.equal(bookEmail.origin,'https://mail.google.com')
+ assert.equal(bookEmail.searchParams.get('to'),contactEmail)
+ assert.equal(bookEmail.searchParams.get('su'),'Visible, Positioned, Paid book / waitlist')
+ assert.equal(bookEmail.searchParams.get('body'),'Hello Lady Gee, I would like to join the waitlist/get the book.')
  assert.match(rendered['/'],/aria-roledescription="carousel"/)
  assert.equal((rendered['/'].match(/aria-roledescription="slide"/g)||[]).length,6)
+ assert.doesNotMatch(rendered['/'],/Normy LinkedIn Paid/)
+ assert.match(rendered['/'],/Chinomso Onwukwe/)
+ assert.match(rendered['/'],/testimonial-normy-linkedin-paid\.jpg/)
  const css=fs.readFileSync('src/experience.css','utf8')
  assert.match(css,/prefers-reduced-motion:reduce/)
  assert.match(css,/min-width:961px/)
