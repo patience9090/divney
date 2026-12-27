@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useSearchParams } from 'react-router-dom'
 import { ArrowUpRight, ArrowRight, ArrowLeft, Menu, X, Check, BadgeCheck, ChevronDown } from 'lucide-react'
-import { brandName, companyName, founderFullName, founderFollowerLabel, nav, expertise, programs, metrics, faqs, linkedIn, consulting, contactEmail, acceleratorPath, bookCallUrl, bookDetails } from './data/corporate'
+import { brandName, companyName, founderFullName, founderKnownAs, founderFollowerLabel, nav, expertise, programs, metrics, faqs, linkedIn, consulting, contactEmail, acceleratorPath, bookCallUrl, bookDetails } from './data/corporate'
 import { testimonials } from './data/testimonials'
 import { certificates } from './data/certificates'
 import { productionUrl, pageMetadata } from './data/site'
@@ -59,7 +59,7 @@ function Leadership(){return <section className="section shell leadership" id="l
 function Evidence(){return <TestimonialCarousel items={testimonials}/>}
 function StoriesBlock(){return <section className="section stories"><div className="shell"><div className="section-heading"><div><Eyebrow>Real people. Meaningful progress.</Eyebrow><h2>Progress speaks<br/><span>for itself.</span></h2></div><Link className="text-link" to="/success-stories">Explore success stories <ArrowUpRight size={17}/></Link></div><Evidence/></div></section>}
 function FinalCTA(){return <section className="closing"><div className="shell"><Eyebrow>Your next chapter starts here</Eyebrow><h2>You have the potential.<br/>Let’s build the <em>possibilities.</em></h2><p>A clearer brand. A stronger presence. A practical path forward.</p><div className="actions"><Button>Work With Us</Button><Button to="/programs" secondary>Explore Our Programmes</Button>{bookCallUrl&&<BookCallButton/>}</div></div></section>}
-function BookShowcase(){const title=bookDetails.title||'Visible, Positioned, Paid';const subtitle=bookDetails.description||'How Skilled Professionals Are Getting Visible, Positioned, and Paid on LinkedIn Starting From Where You Are Right Now';const bookEmailLinks=buildEmailLinks('Book Waitlist Enquiry: Visible, Positioned, Paid',`Hello Lady Gee,
+function BookShowcase(){const title=bookDetails.title||'Visible, Positioned, Paid';const subtitle=bookDetails.description||'How Skilled Professionals Are Getting Visible, Positioned, and Paid on LinkedIn Starting From Where You Are Right Now';const bookEmailLinks=buildEmailLinks('Book Waitlist Enquiry: Visible, Positioned, Paid',`Hello ${founderKnownAs},
 
 I am interested in your book, Visible, Positioned, Paid. Please add me to the waitlist and let me know when it will be available and how I can purchase a copy.
 

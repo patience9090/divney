@@ -39,12 +39,12 @@ try {
   }
   for(const [,src] of markup.matchAll(/src="(\/[^"?]+)"/g)){assert(fs.existsSync('public'+src),'Missing asset '+src);assets++}
   if(route==='/contact'){
-   assert.match(markup,/Send via Gmail/)
+   assert.match(markup,/Send Message/)
    assert.doesNotMatch(markup,/Prepare Enquiry|Open Email Draft|prepared-enquiry/)
    assert.match(markup,/mailto:deravinglobal@gmail\.com/)
    for(const field of ['name','email','phone','service','message','consent'])assert(markup.includes(`name="${field}"`),'Missing field '+field)
    assert.match(markup,/agree to my details being used to respond/)
-   assert.match(markup,/Use another email app/)
+   assert.doesNotMatch(markup,/Use another email app/)
    assert.match(markup,/Your email application will open with your enquiry ready to send\./)
    assert.doesNotMatch(markup,/FormSubmit|formsubmit\.co|Your enquiry has been sent/)
    assert.match(markup,/Deravin Global Limited is registered in the United Kingdom and serves clients globally/)
@@ -101,14 +101,14 @@ try {
  assert.equal(bookEmail.origin,'https://mail.google.com')
  assert.equal(bookEmail.searchParams.get('to'),contactEmail)
  assert.equal(bookEmail.searchParams.get('su'),'Book Waitlist Enquiry: Visible, Positioned, Paid')
- assert.equal(bookEmail.searchParams.get('body'),`Hello Lady Gee,
+ assert.equal(bookEmail.searchParams.get('body'),`Hello Lady Gyee,
 
 I am interested in your book, Visible, Positioned, Paid. Please add me to the waitlist and let me know when it will be available and how I can purchase a copy.
 
 Thank you,
 [Your Name]`)
  assert.match(rendered['/'],/aria-roledescription="carousel"/)
- assert.equal((rendered['/'].match(/aria-roledescription="slide"/g)||[]).length,6)
+ assert.equal((rendered['/'].match(/aria-roledescription="slide"/g)||[]).length,7)
  assert.doesNotMatch(rendered['/'],/Normy LinkedIn Paid/)
  assert.match(rendered['/'],/Chinomso Onwukwe/)
  assert.match(rendered['/'],/testimonial-normy-linkedin-paid\.jpg/)

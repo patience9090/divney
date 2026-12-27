@@ -1,6 +1,7 @@
 export const brandName = 'DVG Global'
 export const companyName = 'Deravin Global Limited'
 export const founderFullName = 'Glory (Eseme) Obinwokoye'
+export const founderKnownAs = 'Lady Gyee'
 export const founderFollowerCount = 11600
 export const founderFollowerLabel = founderFollowerCount.toLocaleString('en-GB')
 
