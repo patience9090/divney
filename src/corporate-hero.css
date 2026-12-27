@@ -15,6 +15,11 @@
 .corporate-hero .button{font-size:12px;padding:15px 21px;min-height:50px}
 .corporate-hero .secondary{color:var(--brand-white);border-color:color-mix(in srgb,var(--brand-white) 60%,transparent)}
 .corporate-hero .secondary:hover{background:color-mix(in srgb,var(--brand-white) 10%,transparent)}
+/* Image treatment keeps the existing page hero's dimensions and typography. */
+.page-hero.image-hero{--page-hero-image:none;--page-hero-position:center;background-color:var(--brand-deep-burgundy);background-image:linear-gradient(90deg,color-mix(in srgb,var(--brand-deep-burgundy) 72%,transparent) 0%,color-mix(in srgb,var(--brand-deep-burgundy) 56%,transparent) 48%,color-mix(in srgb,var(--brand-deep-burgundy) 18%,transparent) 100%),linear-gradient(0deg,color-mix(in srgb,var(--brand-deep-burgundy) 18%,transparent),color-mix(in srgb,var(--brand-deep-burgundy) 5%,transparent)),var(--page-hero-image);background-size:cover;background-position:var(--page-hero-position);color:var(--brand-white)}
+.page-hero.image-hero .eyebrow{color:var(--brand-orange)}
+.page-hero.image-hero h1,.page-hero.image-hero h1 span{color:var(--brand-white)}
+.page-hero.image-hero>div>p:last-child{color:color-mix(in srgb,var(--brand-white) 94%,transparent)}
 .leadership{border-top:1px solid var(--line)}
 .leadership-grid{display:grid;gap:48px;margin-top:40px}
 .leadership-profile{display:grid;grid-template-columns:minmax(180px,300px) minmax(0,560px);gap:64px;align-items:center}
