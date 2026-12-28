@@ -108,7 +108,17 @@ I am interested in your book, Visible, Positioned, Paid. Please add me to the wa
 Thank you,
 [Your Name]`)
  assert.match(rendered['/'],/aria-roledescription="carousel"/)
- assert.equal((rendered['/'].match(/aria-roledescription="slide"/g)||[]).length,6)
+ for(const route of ['/','/success-stories']){
+  assert.equal((rendered[route].match(/aria-roledescription="slide"/g)||[]).length,8)
+  const testimonialImages=[...rendered[route].matchAll(/href="\/testimonials\/([^"]+)"/g)].map(([,image])=>image)
+  assert.deepEqual(testimonialImages.slice(-5),[
+   'testimonial-opeyemitoke-twia.jpeg',
+   'testimonial-community-commitment.jpg',
+   'testimonial-community-reflection.jpg',
+   'testimonial-monica-achong.jpeg',
+   'testimonial-44k-impressions.jpeg',
+  ],`Unexpected testimonial slide order on ${route}`)
+ }
  assert.doesNotMatch(rendered['/'],/Normy LinkedIn Paid/)
  assert.match(rendered['/'],/Ani Inwan/)
  assert.match(rendered['/'],/testimonial-community-commitment\.jpg/)

@@ -6,7 +6,7 @@ export const founderFollowerCount = 11600
 export const founderFollowerLabel = founderFollowerCount.toLocaleString('en-GB')
 
 export const acceleratorPath = '/programs/digital-freedom-accelerator'
-export const linkedIn = 'https://www.linkedin.com/in/glory-obinwokoye-%F0%9F%A6%84-45154418a/'
+export const linkedIn = 'https://www.linkedin.com/in/glory-obinwokoye-45154418a/'
 export const consulting = 'https://www.gyeeconsulting.com'
 export const contactEmail = 'deravinglobal@gmail.com'
 const httpsUrl = value => {

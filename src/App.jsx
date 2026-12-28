@@ -68,7 +68,119 @@ Thank you,
 [Your Name]`,contactEmail);return <section className="section shell book-showcase" aria-labelledby="book-title"><div className="book-showcase-cover">{bookDetails.cover?<img src={bookDetails.cover} alt={`${title} book cover by ${founderFullName}`} loading="lazy" decoding="async"/>:<div className="book-cover-art" role="img" aria-label={`${title}: ${subtitle}`}><h3>{title}</h3><p>{subtitle}</p></div>}</div><div className="book-showcase-copy"><Eyebrow>Written by {founderFullName}</Eyebrow><h2 id="book-title">{title}</h2><p>{subtitle}</p><a className="button" href={bookEmailLinks.gmail} target="_blank" rel="noopener noreferrer">Get her book<ArrowUpRight size={17}/></a></div></section>}
 function Home(){return <><section className="hero corporate-hero" aria-labelledby="hero-title"><img className="corporate-hero-image" src="/images/deravin-collaboration-refined.webp" width="1840" height="855" alt="" fetchPriority="high" decoding="async"/><div className="corporate-hero-shade"/><div className="shell corporate-hero-inner"><div className="hero-copy"><Eyebrow>WELCOME TO {brandName.toUpperCase()}</Eyebrow><h1 id="hero-title"><span className="hero-line">Build Your Digital Presence.</span><span className="hero-line">Unlock New Opportunities.</span></h1><p>For diaspora professionals balancing full-time work with the ambition to build something of their own. Grow your personal brand, digital visibility and income opportunities through expert-led coaching and strategic business solutions.</p><div className="actions"><Button to="/programs">Explore Our Programmes</Button><BookCallButton/><Button secondary>Work With Us</Button></div></div></div></section><Impact/><section className="intro section shell" id="introduction"><Eyebrow>Introducing {brandName}</Eyebrow><div><h2>Your experience is valuable.<br/><span>Let’s make it visible.</span></h2><div><p>{brandName} ({companyName}) is a company registered in the United Kingdom.</p><p>You have skills, ambition and a career you’ve worked hard to build. We help you take the next step: showing up with clarity and turning your experience into new professional possibilities.</p><p>Our approach combines expert guidance, practical implementation and accountability, so you can make measurable progress alongside real life.</p><Link className="text-link" to="/about">Get to know {brandName} <ArrowUpRight size={17}/></Link></div></div></section><ServicesBlock/><section className="accelerator-feature"><div className="shell feature-grid"><div><Eyebrow>OUR FLAGSHIP PROGRAMME</Eyebrow><span className="program-kicker">30 DAYS. A NEW DIRECTION.</span><h2>Less watching.<br/>More <em>becoming.</em></h2><p>The Irresistible 30-Day Digital Freedom Accelerator helps you move from learning to doing, with live coaching, practical LinkedIn strategy and a community that keeps you moving.</p><Button to={acceleratorPath}>Explore the Accelerator</Button></div><div className="feature-panel"><span className="mini-label">YOUR NEXT CHAPTER, IN MOTION</span><div className="feature-number">30<span>days of<br/>live coaching</span><ArrowUpRight size={50}/></div>{['Build a stronger LinkedIn presence','Put your strategy into practice','Review your progress every week','Grow with community accountability'].map((x,i)=><div className="feature-row" key={x}><span>0{i+1}</span>{x}<Check size={17}/></div>)}</div></div></section><ProgramsBlock/><WhyDeravin/><Leadership/><BookShowcase/><StoriesBlock/><FinalCTA/></>}
 function PageHero({eyebrow,title,text,className='',image,position='center'}){return <section className={`page-hero ${className}`} style={{'--page-hero-image':`url("${image}")`,'--page-hero-position':position}}><div className="shell"><Eyebrow>{eyebrow}</Eyebrow><h1>{title}</h1><p>{text}</p></div></section>}
-function About(){const rail=useRef(null);const slide=(direction)=>{const el=rail.current;if(!el)return;const card=el.querySelector('.credential-card');el.scrollBy({left:direction*(card?card.getBoundingClientRect().width+20:360),behavior:'smooth'})};return <><PageHero className="image-hero hero-about" image="/images/hero-about.webp" position="center top" eyebrow={`About ${brandName}`} title={<>Built around people.<br/><span>Focused on possibility.</span></>} text={`We help professionals build digital visibility, develop valuable skills and create new professional and income opportunities. ${companyName} is registered in the United Kingdom.`}/><section className="section shell intro"><Eyebrow>Our purpose & approach</Eyebrow><div><h2>From potential<br/><span>to practical progress.</span></h2><div><p>{companyName} is registered in the United Kingdom. It brings together personal brand development, organic LinkedIn strategy and practical business guidance for professionals ready to grow beyond their current role.</p><p>We focus on clear positioning, expert guidance, implementation and accountability. Each step is grounded in your experience, goals and available time.</p><ul>{['Clarity before complexity','Practical action alongside learning','Accountability that supports progress','Confidence built through implementation'].map(v=><li key={v}>{v}</li>)}</ul></div></div></section><Founder/><Impact/><Outcomes countries/><ServicesBlock/><section className="credentials"><div className="credentials__container"><div className="credentials__header"><div className="credentials__eyebrow">Professional learning</div><h2 className="credentials__title">Experience supported by learning.</h2><p className="credentials__intro">Certificates and professional development completed by our founder.</p></div><div className="credentials__carousel"><button className="credentials__arrow" type="button" onClick={()=>slide(-1)} aria-label="Previous certificates"><ArrowLeft size={18}/></button><div className="credentials__grid" ref={rail} tabIndex={0} aria-label="Certificates" aria-roledescription="carousel">{certificates.map((c,i)=><article key={c.id} className="credential-card" role="group" aria-roledescription="slide" aria-label={`Certificate ${i+1} of ${certificates.length}`}><div className="credential-card__preview"><div className="credential-card__document"><img className="credential-card__image" src={c.image} alt={`Certificate: ${c.title}`} loading="lazy" decoding="async"/><span className="credential-card__enlarge">View certificate</span></div></div><div className="credential-card__content"><span className="credential-card__number">0{i+1}</span><h3 className="credential-card__title">{c.title}</h3><p className="credential-card__issuer">{c.issuer}</p><p className="credential-card__description">{c.detail}</p><div className="credential-card__footer"><span className="credential-card__date">{c.date}</span></div></div></article>)}</div><button className="credentials__arrow" type="button" onClick={()=>slide(1)} aria-label="Next certificates"><ArrowRight size={18}/></button></div></div></section><AmbassadorShowcase/><FinalCTA/></>}
+function CertificateViewer({ certificate, onClose }) {
+  const dialog = useRef(null)
+  const closeButton = useRef(null)
+  const [zoomed, setZoomed] = useState(false)
+
+  useEffect(() => {
+    dialog.current.showModal()
+    closeButton.current.focus()
+  }, [])
+
+  return (
+    <dialog
+      ref={dialog}
+      className="certificate-viewer"
+      aria-labelledby="certificate-viewer-title"
+      onClose={onClose}
+      onClick={event => {
+        if (event.target === event.currentTarget) event.currentTarget.close()
+      }}
+    >
+      <div className="certificate-viewer__toolbar">
+        <h2 id="certificate-viewer-title">{certificate.title}</h2>
+        <div className="certificate-viewer__actions">
+          <button type="button" onClick={() => setZoomed(!zoomed)}>
+            {zoomed ? 'Fit to screen' : 'Zoom in'}
+          </button>
+          <button ref={closeButton} type="button" aria-label="Close certificate" onClick={() => dialog.current.close()}>
+            <X size={20} aria-hidden="true"/>
+          </button>
+        </div>
+      </div>
+      <div
+        className="certificate-viewer__image-area"
+        data-zoomed={zoomed}
+        role="region"
+        aria-label="Certificate image"
+        tabIndex={0}
+      >
+        <img src={certificate.image} alt={`Certificate: ${certificate.title}`}/>
+      </div>
+    </dialog>
+  )
+}
+
+function Certificates() {
+  const rail = useRef(null)
+  const [selectedCertificate, setSelectedCertificate] = useState(null)
+
+  function slide(direction) {
+    const track = rail.current
+    const card = track.querySelector('.credential-card')
+    track.scrollBy({ left: direction * (card ? card.getBoundingClientRect().width + 20 : 360), behavior: 'smooth' })
+  }
+
+  return (
+    <section className="credentials">
+      <div className="credentials__container">
+        <div className="credentials__header">
+          <div className="credentials__eyebrow">Professional learning</div>
+          <h2 className="credentials__title">Experience supported by learning.</h2>
+          <p className="credentials__intro">Certificates and professional development completed by our founder.</p>
+        </div>
+        <div className="credentials__carousel">
+          <button className="credentials__arrow" type="button" onClick={() => slide(-1)} aria-label="Previous certificates">
+            <ArrowLeft size={18}/>
+          </button>
+          <div className="credentials__grid" ref={rail} tabIndex={0} aria-label="Certificates" aria-roledescription="carousel">
+            {certificates.map((certificate, index) => (
+              <article
+                key={certificate.id}
+                className="credential-card"
+                role="group"
+                aria-roledescription="slide"
+                aria-label={`Certificate ${index + 1} of ${certificates.length}`}
+              >
+                <button
+                  className="credential-card__preview"
+                  type="button"
+                  aria-label={`View certificate: ${certificate.title}`}
+                  aria-haspopup="dialog"
+                  onClick={event => {
+                    event.currentTarget.focus({ preventScroll: true })
+                    setSelectedCertificate(certificate)
+                  }}
+                >
+                  <span className="credential-card__document">
+                    <img className="credential-card__image" src={certificate.image} alt="" loading="lazy" decoding="async"/>
+                  </span>
+                  <span className="credential-card__enlarge">View certificate</span>
+                </button>
+                <div className="credential-card__content">
+                  <span className="credential-card__number">0{index + 1}</span>
+                  <h3 className="credential-card__title">{certificate.title}</h3>
+                  <p className="credential-card__issuer">{certificate.issuer}</p>
+                  <p className="credential-card__description">{certificate.detail}</p>
+                  <div className="credential-card__footer">
+                    <span className="credential-card__date">{certificate.date}</span>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+          <button className="credentials__arrow" type="button" onClick={() => slide(1)} aria-label="Next certificates">
+            <ArrowRight size={18}/>
+          </button>
+        </div>
+      </div>
+      {selectedCertificate && <CertificateViewer certificate={selectedCertificate} onClose={() => setSelectedCertificate(null)}/>}
+    </section>
+  )
+}
+
+function About(){return <><PageHero className="image-hero hero-about" image="/images/hero-about.webp" position="center top" eyebrow={`About ${brandName}`} title={<>Built around people.<br/><span>Focused on possibility.</span></>} text={`We help professionals build digital visibility, develop valuable skills and create new professional and income opportunities. ${companyName} is registered in the United Kingdom.`}/><section className="section shell intro"><Eyebrow>Our purpose & approach</Eyebrow><div><h2>From potential<br/><span>to practical progress.</span></h2><div><p>{companyName} is registered in the United Kingdom. It brings together personal brand development, organic LinkedIn strategy and practical business guidance for professionals ready to grow beyond their current role.</p><p>We focus on clear positioning, expert guidance, implementation and accountability. Each step is grounded in your experience, goals and available time.</p><ul>{['Clarity before complexity','Practical action alongside learning','Accountability that supports progress','Confidence built through implementation'].map(v=><li key={v}>{v}</li>)}</ul></div></div></section><Founder/><Impact/><Outcomes countries/><ServicesBlock/><Certificates/><AmbassadorShowcase/><FinalCTA/></>}
 function Services(){return <><PageHero className="image-hero hero-services" image="/images/hero-services.webp" position="center top" eyebrow="Our services" title={<>Be seen. Be known.<br/><span>Build what’s next.</span></>} text="Strategic support for your digital presence, personal brand and professional opportunities. Choose the expertise and level of guidance that fits your goals."/><ServicesBlock full/><ServiceComparison/><ProgramsBlock/><WhyDeravin/><FinalCTA/></>}
 function Programs(){return <><PageHero className="image-hero hero-programmes" image="/images/hero-programmes.webp" position="center top" eyebrow="Programmes & services" title={<>One ambition.<br/><span>Three ways forward.</span></>} text={`Whether you want to learn alongside a group, build with personal guidance or have your strategy implemented, there’s a way to work with ${brandName}.`}/><ProgramsBlock/><ServiceComparison/><WhyDeravin/><FinalCTA/></>}
 function Accelerator(){return <>

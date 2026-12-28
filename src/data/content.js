@@ -1,6 +1,6 @@
 ﻿import { BriefcaseBusiness, Compass, Lightbulb, Globe2, BadgeCheck, Mail } from 'lucide-react'
 
-export const linkedIn = 'https://www.linkedin.com/in/glory-obinwokoye-%F0%9F%A6%84-45154418a/'
+export const linkedIn = 'https://www.linkedin.com/in/glory-obinwokoye-45154418a/'
 export const gyeeConsulting = 'https://www.gyeeconsulting.com'
 // TODO: Replace with Glory's approved email.
 export const email = ''
